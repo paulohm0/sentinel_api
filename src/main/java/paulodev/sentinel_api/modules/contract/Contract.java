@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import paulodev.sentinel_api.modules.apartment.entity.Apartment;
 import paulodev.sentinel_api.modules.billing.Billing;
-import paulodev.sentinel_api.modules.tenant.Tenant;
+import paulodev.sentinel_api.modules.tenant.entity.Tenant;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
