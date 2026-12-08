@@ -37,7 +37,7 @@ public class DatabaseSeeder {
                 List<User> users = new ArrayList<>();
 
                 // User admin fixo
-                User pauloAdmin = new User("Paulo", "paulo@test.com", defaultPassword, UserRole.ADMIN);
+                User pauloAdmin = new User("Paulo", "sentinel@test.com", defaultPassword, UserRole.ADMIN);
                 users.add(pauloAdmin);
 
                 // Criando 9 fake users

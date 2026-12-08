@@ -1,4 +1,4 @@
-# <p align="center"> Sentinel API
+<h1 align="center">Sentinel API</h1>
 
 API REST para gestão de imóveis alugados: condomínios, apartamentos e inquilinos organizados num só lugar, no lugar da planilha que sempre acaba desatualizada.
 
@@ -30,12 +30,82 @@ src/main/java/paulodev/sentinel_api/
       documentation/    # Interface Swagger, separada do controller
 ```
 
+## > Database Schema
+
+<details>
+<summary>Ver diagrama Entidade-Relacionamento do banco</summary>
+
+```mermaid
+erDiagram
+    tb_users ||--o{ tb_condominiums : "possui"
+    tb_users ||--o{ tb_tenants : "cadastra"
+    tb_condominiums ||--o{ tb_apartments : "contém"
+    tb_apartments ||--o{ tb_contracts : "é alugado em"
+    tb_tenants ||--o{ tb_contracts : "assina"
+    tb_contracts ||--o{ tb_billings : "gera"
+
+    tb_users {
+        uuid id PK
+        varchar name
+        varchar email UK
+        varchar password
+        varchar user_role "ADMIN | USER"
+        varchar user_status "ACTIVE | INACTIVE"
+    }
+
+    tb_condominiums {
+        uuid id PK
+        varchar name
+        varchar address
+        varchar condominium_status "ACTIVE | INACTIVE"
+        uuid user_id FK
+    }
+
+    tb_apartments {
+        uuid id PK
+        varchar number
+        varchar apartment_status "ACTIVE | INACTIVE"
+        uuid condominium_id FK
+    }
+
+    tb_tenants {
+        uuid id PK
+        varchar name
+        varchar email "único por user_id"
+        varchar cpf "único por user_id"
+        varchar phone_number
+        varchar tenant_status "ACTIVE | INACTIVE"
+        uuid user_id FK
+    }
+
+    tb_contracts {
+        uuid id PK
+        date start_date
+        date end_date "opcional"
+        numeric rent_amount
+        varchar contract_status "ACTIVE | FINISHED | CANCELED"
+        uuid apartment_id FK
+        uuid tenant_id FK
+    }
+
+    tb_billings {
+        uuid id PK
+        varchar billing_month
+        numeric total_amount
+        varchar billing_status "PENDING | PAID"
+        uuid contract_id FK
+    }
+```
+
+</details>
+
 ## > Tech Stack
 
 - Java 21 / Spring Boot
-- Spring Security + JWT (`java-jwt`)
+- Spring Security + JWT
 - Spring Data JPA / Hibernate
 - PostgreSQL
+- Flyway
 - Docker / docker-compose
 - Springdoc OpenAPI (Swagger)
 - Datafaker (seed de dados fake em desenvolvimento)
@@ -48,6 +118,7 @@ src/main/java/paulodev/sentinel_api/
 - **Tratamento de erro centralizado**: um `@RestControllerAdvice` único, um handler por tipo de exceção, sempre devolvendo o status HTTP correto — nunca `200 OK` com erro no corpo
 - **Documentação Swagger isolada**: anotações OpenAPI ficam numa interface própria (`XDocApi`), implementada pelo controller, mantendo a classe do controller limpa
 - **Autenticação stateless via JWT**: filtro próprio (`SecurityFilter`) valida o token e popula o contexto de segurança a cada request, sem sessão guardada no servidor
+- **Db Schema versionado com Flyway**: a estrutura do banco vive em migrations SQL (`src/main/resources/db/migration`), aplicadas em ordem e registradas na tabela `flyway_schema_history`. O Hibernate roda com `ddl-auto=validate`: só confere se as entidades batem com o banco e nunca altera nada. Toda mudança vira uma versão nova (`V2`, `V3`...).
 
 ## > IA no fluxo de desenvolvimento
 
@@ -81,26 +152,16 @@ docker-compose up -d
 
 API em `http://localhost:8080`, documentação interativa em `http://localhost:8080/swagger-ui.html`.
 
+Na primeira subida, o Flyway cria o schema e o seeder popula o banco com dados fake. Para testar as rotas protegidas, faça login em `POST /auth/login` com o usuário de desenvolvimento `sentinel@test.com` / `123456` (role ADMIN, existe só no seed local).
+
 ## > Status do projeto
 
 Em desenvolvimento ativo:
 
 - ✅ Autenticação JWT e escopo de dado por dono do recurso
 - ✅ CRUD completo de usuário, condomínio e apartamento, com soft delete e testes
+- 🔄 Fundação: schema versionado com Flyway, perfis e segredos por variável de ambiente, testes de integração com Testcontainers, CI com GitHub Actions, API containerizada
 - ⏳ Cadastro de inquilinos e contratos
 - ⏳ Geração de cobrança, com processamento assíncrono via RabbitMQ
 - ⏳ Observabilidade (métricas, tracing)
 - ⏳ Deploy em nuvem
-
-## > Habilidades Testadas
-
-- ✅ Spring Security + JWT (autenticação stateless)
-- ✅ Spring Data JPA (relacionamentos, queries derivadas e JPQL)
-- ✅ Arquitetura em camadas por domínio
-- ✅ Tratamento de erro centralizado (`@RestControllerAdvice`)
-- ✅ Testes unitários de service e controller (JUnit 5, Mockito)
-- ✅ Docker / docker-compose
-- ✅ Documentação de API com Swagger/OpenAPI
-- ⏳ Mensageria assíncrona (RabbitMQ) — planejado
-- ⏳ Deploy em nuvem — planejado
-- ⏳ Observabilidade — planejado
