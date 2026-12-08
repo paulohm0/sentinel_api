@@ -32,6 +32,9 @@ src/main/java/paulodev/sentinel_api/
 
 ## > Database Schema
 
+<details>
+<summary>Ver diagrama Entidade-Relacionamento do banco</summary>
+
 ```mermaid
 erDiagram
     tb_users ||--o{ tb_condominiums : "possui"
@@ -93,6 +96,8 @@ erDiagram
         uuid contract_id FK
     }
 ```
+
+</details>
 
 ## > Tech Stack
 
