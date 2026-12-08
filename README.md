@@ -34,7 +34,6 @@ src/main/java/paulodev/sentinel_api/
 
 ```mermaid
 erDiagram
-direction LR
     tb_users ||--o{ tb_condominiums : "possui"
     tb_users ||--o{ tb_tenants : "cadastra"
     tb_condominiums ||--o{ tb_apartments : "contém"
