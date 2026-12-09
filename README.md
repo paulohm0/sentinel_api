@@ -119,6 +119,7 @@ erDiagram
 - **Documentação Swagger isolada**: anotações OpenAPI ficam numa interface própria (`XDocApi`), implementada pelo controller, mantendo a classe do controller limpa
 - **Autenticação stateless via JWT**: filtro próprio (`SecurityFilter`) valida o token e popula o contexto de segurança a cada request, sem sessão guardada no servidor
 - **Db Schema versionado com Flyway**: a estrutura do banco vive em migrations SQL (`src/main/resources/db/migration`), aplicadas em ordem e registradas na tabela `flyway_schema_history`. O Hibernate roda com `ddl-auto=validate`: só confere se as entidades batem com o banco e nunca altera nada. Toda mudança vira uma versão nova (`V2`, `V3`...).
+- **Configuração por perfil, segredos fora do código**: `dev` tem valores padrão para rodar local sem configurar nada; `prod` lê banco e chave JWT só de variável de ambiente, sem padrão, e se recusa a subir se faltar alguma. Nenhum perfil é ativado por padrão, e o seeder de dados fake só existe em `dev`
 
 ## > IA no fluxo de desenvolvimento
 
@@ -147,12 +148,14 @@ Pré-requisitos: JDK 21, Docker.
 git clone https://github.com/paulohm0/sentinel_api.git
 cd sentinel_api
 docker-compose up -d
-./mvnw spring-boot:run
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
 API em `http://localhost:8080`, documentação interativa em `http://localhost:8080/swagger-ui.html`.
 
-Na primeira subida, o Flyway cria o schema e o seeder popula o banco com dados fake. Para testar as rotas protegidas, faça login em `POST /auth/login` com o usuário de desenvolvimento `sentinel@test.com` / `123456` (role ADMIN, existe só no seed local).
+A aplicação não tem perfil padrão: rodar sem escolher `dev` ou `prod` falha na subida, de propósito. No `dev`, banco e chave JWT já têm valores padrão para rodar localmente sem configurar nada. No `prod`, todas as variáveis listadas no [`.env.example`](.env.example) são obrigatórias.
+
+Na primeira subida em `dev`, o Flyway cria o schema e o seeder popula o banco com dados fake. Para testar as rotas protegidas, faça login em `POST /auth/login` com o usuário de desenvolvimento `sentinel@test.com` / `123456` (role ADMIN, existe só no seed local).
 
 ## > Status do projeto
 
