@@ -4,15 +4,15 @@ Este arquivo fornece orientações ao Claude Code (claude.ai/code) ao trabalhar 
 ## Comandos
 
 ```bash
-docker-compose up -d                   # sobe o Postgres
-./mvnw spring-boot:run                 # roda o app
-./mvnw test                            # roda os testes
-./mvnw test -Dtest=NomeDaClasseTest    # roda uma classe específica
-./mvnw clean package                   # empacota
+docker-compose up -d                                       # sobe o Postgres
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"    # roda o app (não há perfil padrão)
+./mvnw test                                                # roda os testes
+./mvnw test "-Dtest=NomeDaClasseTest"                      # roda uma classe específica
+./mvnw clean package                                       # empacota
 ```
 
 ## Arquitetura
-Spring Boot (Java 21), Maven. Organizado por módulo de domínio em `src/main/java/paulodev/sentinel_api/modules/<dominio>/`. Módulos com só `entity` (sem repository/service/controller ainda): `tenant`, `contract`, `billing`.
+Spring Boot (Java 21), Maven. Organizado por módulo de domínio em `src/main/java/paulodev/sentinel_api/modules/<dominio>/`. Módulos ainda incompletos: `tenant` (entity + repository), `contract` e `billing` (só entity).
 
 ### `entity/` — entidade JPA
 ```java
@@ -159,7 +159,10 @@ public UserDeactivatedMessage disableUser(User user) {
 **Visibilidade de item desativado é por dono, não por role.** Não é "só ADMIN vê o que foi desativado" — quem é dono do recurso (o usuário do condomínio/apartamento/contrato) continua enxergando o próprio item mesmo depois de desativado, usando o mesmo escopo por dono (`findByIdAndUser`) já documentado acima. `ADMIN` segue existindo como role de sistema (ex.: `/user/list`), mas não é o gate dessa visibilidade.
 
 ## Banco de dados
-PostgreSQL via Docker (`docker-compose.yml`, serviço `db`). `spring.jpa.hibernate.ddl-auto=update`. `DatabaseSeeder` popula dados fake com Datafaker na primeira subida, se o banco estiver vazio.
+PostgreSQL via Docker (`docker-compose.yml`, serviço `db`). Schema versionado com Flyway em `src/main/resources/db/migration` (`V<n>__descricao.sql`); Hibernate com `ddl-auto=validate`. Migration já aplicada nunca é editada: toda mudança vira uma versão nova. `DatabaseSeeder` (`@Profile("dev")`) popula dados fake com Datafaker se o banco estiver vazio.
+
+## Perfis e configuração
+`application.properties` (comum) + `application-dev.properties` (valores padrão para rodar local) + `application-prod.properties` (só variável de ambiente, sem padrão: falha na subida se faltar). Nenhum perfil ativo por padrão. Variáveis documentadas em `.env.example`; o `.env` real é ignorado pelo git. `SentinelApiApplicationTests` usa `@ActiveProfiles("dev")` até a criação do perfil `test` (issue #4).
 
 ## Testes
 JUnit 5 + Mockito, em `src/test/java/.../modules/<dominio>/{service,controller}/`.

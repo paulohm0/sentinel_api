@@ -4,6 +4,7 @@ import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import paulodev.sentinel_api.modules.apartment.entity.Apartment;
 import paulodev.sentinel_api.modules.apartment.repository.ApartmentRepository;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Configuration
+@Profile("dev")
 public class DatabaseSeeder {
 
     @Bean
